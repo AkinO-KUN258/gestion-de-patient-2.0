@@ -1,0 +1,9 @@
+<UserControl x:Class="Gestion_de_patient.views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Background="#F8FAFC">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Text="Tableau de bord" FontSize="24" FontWeight="Bold" Margin="0,0,0,12" />
+        </StackPanel>
+    </Grid>
+</UserControl>

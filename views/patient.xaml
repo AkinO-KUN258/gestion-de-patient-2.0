@@ -1,0 +1,225 @@
+<UserControl x:Class="Gestion_de_patient.views.PatientsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1100"
+             Background="#F8F9FA">
+
+    <UserControl.Resources>
+        <!-- Style rapide pour les cartes d'en-tête -->
+        <Style x:Key="HeaderButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#0D6EFD"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="BadgeStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="Margin" Value="5,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <!-- 1. En-tête et barre de recherche -->
+            <RowDefinition Height="Auto"/>
+            <!-- 2. Zone Master-Detail -->
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ======================================================= -->
+        <!-- 1. BARRE SUPERIEURE : Recherche & Actions               -->
+        <!-- ======================================================= -->
+        <Border Grid.Row="0" Background="White" CornerRadius="8" Padding="15" Margin="0,0,0,15">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" Color="Black" Opacity="0.05" Direction="270"/>
+            </Border.Effect>
+            
+            <DockPanel>
+                <!-- Action Principale -->
+                <Button Content="+ Nouveau Patient" 
+                        DockPanel.Dock="Right" 
+                        Style="{StaticResource HeaderButtonStyle}" />
+
+                <!-- Barre de recherche -->
+                <Grid Margin="0,0,15,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <TextBox x:Name="SearchBox" 
+                             FontSize="14" Padding="8,6" VerticalAlignment="Center"
+                             ToolTip="Rechercher par Nom, Prénom ou N° Sécurité Sociale"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- ======================================================= -->
+        <!-- 2. ZONE PRINCIPALE : MASTER - DETAIL                    -->
+        <!-- ======================================================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <!-- Panneau Gauche : Liste des patients (Master) -->
+                <ColumnDefinition Width="360" MinWidth="280" MaxWidth="500"/>
+                <!-- Séparateur redimensionnable -->
+                <ColumnDefinition Width="8"/>
+                <!-- Panneau Droit : Fiche détaillée (Detail) -->
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- MASTER : LISTE DES PATIENTS -->
+            <Border Grid.Column="0" Background="White" CornerRadius="8" Padding="10">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="10" Color="Black" Opacity="0.05" Direction="270"/>
+                </Border.Effect>
+
+                <DockPanel>
+                    <TextBlock Text="Liste des Patients" DockPanel.Dock="Top" 
+                               FontSize="16" FontWeight="Bold" Foreground="#333" Margin="5,0,0,10"/>
+
+                    <ListBox HorizontalContentAlignment="Stretch"
+                             BorderThickness="0" Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#E9ECEF" BorderThickness="0,0,0,1" Padding="8" Margin="0,2">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/> <!-- Avatar -->
+                                            <ColumnDefinition Width="*"/>    <!-- Infos -->
+                                            <ColumnDefinition Width="Auto"/> <!-- Badges -->
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Avatar avec Initiales -->
+                                        <Border Grid.Column="0" Width="40" Height="40" CornerRadius="20" 
+                                                Background="#E7F1FF" Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Initiales}" 
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" 
+                                                       FontWeight="Bold" Foreground="#0D6EFD"/>
+                                        </Border>
+
+                                        <!-- Nom & Téléphone -->
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding NomComplet}" FontWeight="SemiBold" FontSize="14" Foreground="#212529"/>
+                                            <TextBlock Text="{Binding Telephone}" FontSize="12" Foreground="#6C757D"/>
+                                        </StackPanel>
+
+                                        <!-- Alerte Allergie si présente -->
+                                        <Border Grid.Column="2" Style="{StaticResource BadgeStyle}" Background="#F8D7DA">
+                                            <TextBlock Text="⚠️ Allergie" FontSize="10" Foreground="#842029" FontWeight="Bold"/>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Splitter redimensionnable -->
+            <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="Transparent" Cursor="SizeWE"/>
+
+           
+            <Border Grid.Column="2" Background="White" CornerRadius="8" Padding="20">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="10" Color="Black" Opacity="0.05" Direction="270"/>
+                </Border.Effect>
+
+                <!-- Affiché uniquement si un patient est sélectionné -->
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/> <!-- En-tête Patient -->
+                        <RowDefinition Height="Auto"/> <!-- Bannière Alerte -->
+                        <RowDefinition Height="*"/>    <!-- Onglets du dossier -->
+                    </Grid.RowDefinitions>
+
+                    <!-- A. En-tête Patient -->
+                    <DockPanel Grid.Row="0" Margin="0,0,0,15">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                            <Button Content="📅 Prendre RDV" Margin="0,0,8,0" Padding="10,6" Background="#198754" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                            <Button Content="🩺 Consultation" Padding="10,6" Background="#0D6EFD" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                        </StackPanel>
+
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Patient" FontSize="22" FontWeight="Bold" Foreground="#212529"/>
+                                <TextBlock Text="(à compléter)" FontSize="18" Foreground="#6C757D" Margin="10,0,0,0" VerticalAlignment="Bottom"/>
+                            </StackPanel>
+                            <TextBlock Text="N° Sécu : à compléter" FontSize="13" Foreground="#6C757D" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- B. Bannière d'Alerte Médicale -->
+                    <Border Grid.Row="1" Background="#FFF3CD" BorderBrush="#FFECB5" BorderThickness="1" CornerRadius="5" Padding="10" Margin="0,0,0,15">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⚠️ ATTENTION :" FontWeight="Bold" Foreground="#664D03" Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding SelectedPatient.AllergiesDetails}" Foreground="#664D03"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- C. Onglets du dossier médical -->
+                    <TabControl Grid.Row="2" Background="Transparent" BorderThickness="0,1,0,0" BorderBrush="#DEE2E6">
+                        
+                        <!-- Onglet 1 : Infos Personnelles -->
+                        <TabItem Header="📋 Informations">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,15">
+                                <UniformGrid Columns="2" FirstColumn="0">
+                                    <StackPanel Margin="10">
+                                        <TextBlock Text="Date de naissance :" FontWeight="Bold" Foreground="#495057"/>
+                                        <TextBlock Text="à compléter" Margin="0,2,0,10"/>
+
+                                        <TextBlock Text="Téléphone :" FontWeight="Bold" Foreground="#495057"/>
+                                        <TextBlock Text="à compléter" Margin="0,2,0,10"/>
+
+                                        <TextBlock Text="Adresse Email :" FontWeight="Bold" Foreground="#495057"/>
+                                        <TextBlock Text="à compléter" Margin="0,2,0,10"/>
+                                    </StackPanel>
+
+                                    <StackPanel Margin="10">
+                                        <TextBlock Text="Adresse postale :" FontWeight="Bold" Foreground="#495057"/>
+                                        <TextBlock Text="à compléter" Margin="0,2,0,10"/>
+
+                                        <TextBlock Text="Contact d'urgence :" FontWeight="Bold" Foreground="#495057"/>
+                                        <TextBlock Text="à compléter" Margin="0,2,0,10"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                            </ScrollViewer>
+                        </TabItem>
+
+                        <!-- Onglet 2 : Historique Médical -->
+                        <TabItem Header="🩺 Antécédents">
+                            <TextBlock Text="Liste des antécédents et traitements au long cours..." Margin="15"/>
+                        </TabItem>
+
+                        <!-- Onglet 3 : Consultations Passées -->
+                        <TabItem Header="📜 Consultations">
+                            <ListBox BorderThickness="0" Margin="10">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="#E9ECEF" BorderThickness="1" CornerRadius="5" Padding="10" Margin="0,0,0,8">
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding DateConsultation, StringFormat=dd/MM/yyyy}" FontWeight="Bold" DockPanel.Dock="Left" Width="100"/>
+                                                <TextBlock Text="{Binding Motif}" Foreground="#212529"/>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </TabItem>
+
+                        <!-- Onglet 4 : Documents -->
+                        <TabItem Header="📁 Pièces jointes">
+                            <TextBlock Text="Zone de téléchargement et d'aperçu des ordonnances/radios..." Margin="15"/>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
